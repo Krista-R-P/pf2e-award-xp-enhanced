@@ -1,6 +1,6 @@
 {
-  "id": "pf2e-award-xp",
-  "title": "PF2e Award XP (Enhanced)",
+  "id": "pf2e-award-xp-dev",
+  "title": "PF2e Award XP (Enhanced) (Dev)",
   "description": "Enhanced fork of PF2e Award XP with improved UI, encounter participant selection, online player filtering, and better validation. Award experience points to your party with a modern, user-friendly dialog.",
   "version": "0.1.0",
   "compatibility": {

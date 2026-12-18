@@ -1,3 +1,5 @@
+import { MODULE_ID, modulePath } from "./constants.js";
+
 /* -------------------------------------------- */
 /*  Hooks                                       */ 
 /* -------------------------------------------- */
@@ -8,7 +10,7 @@
 
 Hooks.on('preDeleteCombat', (combat,html,id) => {
     if (!game.user.isGM) return
-    if (!game.settings.get("pf2e-award-xp", "combatPopup")) return
+    if (!game.settings.get(MODULE_ID, "combatPopup")) return
     const pcs = combat.combatants.filter(c => c.actor.type==='character' && c.actor.alliance === 'party' && !c.actor.traits.has('eidolon') && !c.actor.traits.has('minion')).map(c => c.actor)
     
     const encounterParticipants = {};
@@ -86,7 +88,7 @@ document.body.addEventListener("click", awardAction);
 }
 
 export function registerWorldSettings() { 
-    game.settings.register("pf2e-award-xp", "welcomeMessageShown", {
+    game.settings.register(MODULE_ID, "welcomeMessageShown", {
         scope: "world",
         name: "welcomeMessageShown",
         hint: "welcomeMessageShown",
@@ -95,7 +97,7 @@ export function registerWorldSettings() {
         default: false
     });
 
-    game.settings.register("pf2e-award-xp", "combatPopup", {
+    game.settings.register(MODULE_ID, "combatPopup", {
       scope: "world",
       name: "PF2EAXP.Award.combatPopup",
       hint: "PF2EAXP.Award.combatPopupHint",
@@ -197,11 +199,12 @@ class Award extends foundry.applications.api.DialogV2 {
         const destinations = options.destinations?.length > 0 ? options.destinations : game.actors.party.members.filter(m => m.type === "character" &&  !m.traits.has('eidolon') && !m.traits.has('minion'));
         const encounterParticipants = options.encounterParticipants ?? null;
         
-        const content = await foundry.applications.handlebars.renderTemplate("modules/pf2e-award-xp/templates/apps/award.hbs", {
+        const content = await foundry.applications.handlebars.renderTemplate(modulePath("templates/apps/award.hbs"), {
           xp,
           description,
           destinations,
-          encounterParticipants
+          encounterParticipants,
+          moduleId: MODULE_ID
         });
 
         return new Promise((resolve, reject) => {
@@ -312,9 +315,10 @@ class Award extends foundry.applications.api.DialogV2 {
         
         const context = {
             message: message,
-            destinations: destinations
+            destinations: destinations,
+            moduleId: MODULE_ID
         }
-        const content = await foundry.applications.handlebars.renderTemplate("modules/pf2e-award-xp/templates/chat/party.hbs", context);
+        const content = await foundry.applications.handlebars.renderTemplate(modulePath("templates/chat/party.hbs"), context);
     
         const messageData = {
           content: content,
@@ -521,7 +525,7 @@ class Award extends foundry.applications.api.DialogV2 {
 
 
   static _welcomeMessage() {
-        if (!game.settings.get("pf2e-award-xp", "welcomeMessageShown")) {
+        if (!game.settings.get(MODULE_ID, "welcomeMessageShown")) {
             if (game.user.isGM) {
                 const content = [`
                 <div class="pf2eawardxp">
@@ -552,7 +556,7 @@ class Award extends foundry.applications.api.DialogV2 {
                     };
                 });
                 ChatMessage.implementation.createDocuments(chatData);
-                game.settings.set("pf2e-award-xp", "welcomeMessageShown", true)
+                game.settings.set(MODULE_ID, "welcomeMessageShown", true)
             }
         }
 
